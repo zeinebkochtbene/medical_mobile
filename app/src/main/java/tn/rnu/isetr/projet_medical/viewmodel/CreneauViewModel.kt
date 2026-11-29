@@ -1,18 +1,17 @@
 package tn.rnu.isetr.projet_medical.viewmodel
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import tn.rnu.isetr.projet_medical.data.CreneauResponseDTO
 import tn.rnu.isetr.projet_medical.data.Resource
-import tn.rnu.isetr.projet_medical.data.SessionManager
+
 import tn.rnu.isetr.projet_medical.repository.CreneauRepository
 
-class CreneauViewModel(app: Application) : AndroidViewModel(app) {
-    private val repo = CreneauRepository(SessionManager(app))
+class CreneauViewModel(private val repo: CreneauRepository) : ViewModel() {
 
     private val _state = MutableLiveData<Resource<List<CreneauResponseDTO>>>()
     val state: LiveData<Resource<List<CreneauResponseDTO>>> = _state

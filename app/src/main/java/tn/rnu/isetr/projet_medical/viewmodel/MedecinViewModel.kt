@@ -1,19 +1,17 @@
 package tn.rnu.isetr.projet_medical.viewmodel
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import tn.rnu.isetr.projet_medical.data.MedecinResponseDTO
 import tn.rnu.isetr.projet_medical.data.Resource
-import tn.rnu.isetr.projet_medical.data.SessionManager
+
 import tn.rnu.isetr.projet_medical.repository.MedecinRepository
 import java.util.Locale
 
-class MedecinViewModel(app: Application) : AndroidViewModel(app) {
-    private val repo = MedecinRepository(SessionManager(app))
+class MedecinViewModel(private val repo: MedecinRepository) : ViewModel() {
 
     private var allMedecins: List<MedecinResponseDTO> = emptyList()
     private var query = ""

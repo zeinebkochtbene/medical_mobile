@@ -19,13 +19,21 @@ import tn.rnu.isetr.projet_medical.viewmodel.HomeViewModel
 import java.text.SimpleDateFormat
 import java.util.Locale
 import android.content.Intent
+import tn.rnu.isetr.projet_medical.MedApplication
 import tn.rnu.isetr.projet_medical.ui.chatbot.ChatbotActivity
+import tn.rnu.isetr.projet_medical.viewmodel.AppViewModelFactory
 
 class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: HomeViewModel by viewModels()
+    private val viewModel: HomeViewModel by viewModels {
+        AppViewModelFactory {
+            HomeViewModel(
+                (requireActivity().application as MedApplication).homeRepository
+            )
+        }
+    }
     private var rdvAffiche: RendezVousResponse? = null
 
     override fun onCreateView(

@@ -9,9 +9,11 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.GridLayoutManager
+import tn.rnu.isetr.projet_medical.MedApplication
 import tn.rnu.isetr.projet_medical.data.ChatbotContext
 import tn.rnu.isetr.projet_medical.data.Resource
 import tn.rnu.isetr.projet_medical.databinding.FragmentCreneauBinding
+import tn.rnu.isetr.projet_medical.viewmodel.AppViewModelFactory
 import tn.rnu.isetr.projet_medical.viewmodel.CreneauViewModel
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -21,7 +23,13 @@ class CreneauFragment : Fragment() {
 
     private var _binding: FragmentCreneauBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: CreneauViewModel by viewModels()
+    private val viewModel: CreneauViewModel by viewModels {
+        AppViewModelFactory {
+            CreneauViewModel(
+                (requireActivity().application as MedApplication).creneauRepository
+            )
+        }
+    }
     private lateinit var adapter: CreneauAdapter
 
     private var medecinId = 0L

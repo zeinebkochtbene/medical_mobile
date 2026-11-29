@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
+import tn.rnu.isetr.projet_medical.MedApplication
 import tn.rnu.isetr.projet_medical.R
 import tn.rnu.isetr.projet_medical.data.ChatbotContext
 import tn.rnu.isetr.projet_medical.data.MedecinResponseDTO
@@ -23,6 +24,7 @@ import tn.rnu.isetr.projet_medical.data.RetrofitClient
 import tn.rnu.isetr.projet_medical.data.SessionManager
 import tn.rnu.isetr.projet_medical.databinding.FragmentSearchBinding
 import tn.rnu.isetr.projet_medical.ui.creneau.CreneauFragment
+import tn.rnu.isetr.projet_medical.viewmodel.AppViewModelFactory
 import tn.rnu.isetr.projet_medical.viewmodel.MedecinViewModel
 
 class SearchFragment : Fragment() {
@@ -32,7 +34,13 @@ class SearchFragment : Fragment() {
     private var _binding: FragmentSearchBinding? = null
     private val binding get() = _binding!!
     private lateinit var adapter: MedecinAdapter
-    private val viewModel: MedecinViewModel by viewModels()
+    private val viewModel: MedecinViewModel by viewModels {
+        AppViewModelFactory {
+            MedecinViewModel(
+                (requireActivity().application as MedApplication).medecinRepository
+            )
+        }
+    }
 
     private var selectedSpecialiteId: Long? = null
     private var selectedLocalisation: String? = null

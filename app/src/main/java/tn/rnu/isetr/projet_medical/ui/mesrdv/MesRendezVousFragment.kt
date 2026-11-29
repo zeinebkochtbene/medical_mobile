@@ -10,11 +10,13 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.tabs.TabLayout
+import tn.rnu.isetr.projet_medical.MedApplication
 import tn.rnu.isetr.projet_medical.R
 import tn.rnu.isetr.projet_medical.data.Resource
 import tn.rnu.isetr.projet_medical.data.model.RendezVousResponse
 import tn.rnu.isetr.projet_medical.databinding.FragmentMesRendezVousBinding
 import tn.rnu.isetr.projet_medical.ui.search.SearchFragment
+import tn.rnu.isetr.projet_medical.viewmodel.AppViewModelFactory
 import tn.rnu.isetr.projet_medical.viewmodel.MesRendezVousViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -25,7 +27,13 @@ class MesRendezVousFragment : Fragment() {
     private var _binding: FragmentMesRendezVousBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: MesRendezVousViewModel by viewModels()
+    private val viewModel: MesRendezVousViewModel by viewModels {
+        AppViewModelFactory {
+            MesRendezVousViewModel(
+                (requireActivity().application as MedApplication).rendezVousRepository
+            )
+        }
+    }
     private lateinit var adapter: MesRendezVousAdapter
     private var allRendezVous: List<RendezVousResponse> = emptyList()
 
