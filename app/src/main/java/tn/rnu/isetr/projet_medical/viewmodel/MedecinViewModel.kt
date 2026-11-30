@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import tn.rnu.isetr.projet_medical.data.MedecinResponseDTO
 import tn.rnu.isetr.projet_medical.data.Resource
-
+import tn.rnu.isetr.projet_medical.data.Specialite
 import tn.rnu.isetr.projet_medical.repository.MedecinRepository
 import java.util.Locale
 
@@ -19,12 +19,44 @@ class MedecinViewModel(private val repo: MedecinRepository) : ViewModel() {
     private val _state = MutableLiveData<Resource<List<MedecinResponseDTO>>>()
     val state: LiveData<Resource<List<MedecinResponseDTO>>> = _state
 
-    init { charger() }
+    private val _specialites = MutableLiveData<Resource<List<Specialite>>>()
+    val specialites: LiveData<Resource<List<Specialite>>> = _specialites
+
+    private val _localisations = MutableLiveData<Resource<List<String>>>()
+    val localisations: LiveData<Resource<List<String>>> = _localisations
+
+    init {
+        charger()
+        chargerSpecialites()
+        chargerLocalisations()
+    }
 
     fun charger() {
         _state.value = Resource.Loading
         viewModelScope.launch {
             when (val r = repo.getMedecins()) {
+                is Resource.Success -> {
+                    allMedecins = r.data
+                    _state.value = Resource.Success(filtrer(query))
+                }
+                is Resource.Error -> _state.value = r
+                is Resource.Loading -> Unit
+            }
+        }
+    }
+
+    fun chargerSpecialites() {
+        viewModelScope.launch { _specialites.value = repo.getSpecialites() }
+    }
+
+    fun chargerLocalisations() {
+        viewModelScope.launch { _localisations.value = repo.getLocalisations() }
+    }
+
+    fun filtrerParCriteres(specialiteId: Long?, localisation: String?) {
+        _state.value = Resource.Loading
+        viewModelScope.launch {
+            when (val r = repo.filtrer(specialiteId, localisation)) {
                 is Resource.Success -> {
                     allMedecins = r.data
                     _state.value = Resource.Success(filtrer(query))

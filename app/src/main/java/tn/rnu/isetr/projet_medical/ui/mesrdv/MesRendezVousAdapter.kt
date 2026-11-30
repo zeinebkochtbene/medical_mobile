@@ -54,16 +54,25 @@ class MesRendezVousAdapter(
             tvDateHeure.text = "$dateFormatted · $heureClean"
             tvAdresse.text = rdv.cabinet ?: "Cabinet médical"
 
-            if (rdv.confirme) {
-                tvStatut.text = "Confirmé"
-                tvStatut.setTextColor(Color.parseColor("#00796B"))
-                tvStatut.background.setTint(Color.parseColor("#E0F2F1"))
-                btnAnnuler.visibility = View.VISIBLE
-            } else {
-                tvStatut.text = "En attente"
-                tvStatut.setTextColor(Color.parseColor("#E65100"))
-                tvStatut.background.setTint(Color.parseColor("#FFF3E0"))
-                btnAnnuler.visibility = View.VISIBLE
+            when {
+                rdv.refuse -> {
+                    tvStatut.text = "Refusé"
+                    tvStatut.setTextColor(Color.parseColor("#C62828"))
+                    tvStatut.background.setTint(Color.parseColor("#FFEBEE"))
+                    btnAnnuler.visibility = View.GONE
+                }
+                rdv.confirme -> {
+                    tvStatut.text = "Confirmé"
+                    tvStatut.setTextColor(Color.parseColor("#00796B"))
+                    tvStatut.background.setTint(Color.parseColor("#E0F2F1"))
+                    btnAnnuler.visibility = View.VISIBLE
+                }
+                else -> {
+                    tvStatut.text = "En attente"
+                    tvStatut.setTextColor(Color.parseColor("#E65100"))
+                    tvStatut.background.setTint(Color.parseColor("#FFF3E0"))
+                    btnAnnuler.visibility = View.VISIBLE
+                }
             }
 
             btnDetails.setOnClickListener { onDetailsClick(rdv) }

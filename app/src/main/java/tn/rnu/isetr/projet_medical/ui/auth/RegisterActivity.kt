@@ -5,14 +5,20 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import tn.rnu.isetr.projet_medical.MedApplication
 import tn.rnu.isetr.projet_medical.data.UserRequestDTO
 import tn.rnu.isetr.projet_medical.databinding.ActivityRegisterBinding
+import tn.rnu.isetr.projet_medical.viewmodel.AppViewModelFactory
 import tn.rnu.isetr.projet_medical.viewmodel.AuthViewModel
 import java.util.Calendar
 
 class RegisterActivity : AppCompatActivity() {
     private lateinit var binding: ActivityRegisterBinding
-    private val authViewModel: AuthViewModel by viewModels()
+    private val authViewModel: AuthViewModel by viewModels {
+        AppViewModelFactory {
+            AuthViewModel((application as MedApplication).authRepository)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -72,7 +78,6 @@ class RegisterActivity : AppCompatActivity() {
 
             authViewModel.signup(userRequest)
         }
-
 
         authViewModel.registerResult.observe(this) { result ->
             if (result.isSuccess) {

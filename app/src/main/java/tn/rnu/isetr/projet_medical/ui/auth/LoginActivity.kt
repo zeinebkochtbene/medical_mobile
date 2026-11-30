@@ -2,25 +2,29 @@ package tn.rnu.isetr.projet_medical.ui.auth
 import tn.rnu.isetr.projet_medical.viewmodel.AuthViewModel
 import android.content.Intent
 import android.os.Bundle
-import androidx.lifecycle.ViewModelProvider
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import tn.rnu.isetr.projet_medical.MainActivity
+import tn.rnu.isetr.projet_medical.MedApplication
 import tn.rnu.isetr.projet_medical.data.UserRequestDTO
 import tn.rnu.isetr.projet_medical.databinding.ActivityLoginBinding
+import tn.rnu.isetr.projet_medical.viewmodel.AppViewModelFactory
 
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
-    private lateinit var authViewModel: AuthViewModel
+    private val authViewModel: AuthViewModel by viewModels {
+        AppViewModelFactory {
+            AuthViewModel((application as MedApplication).authRepository)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
-        authViewModel = ViewModelProvider(this)[AuthViewModel::class.java]
 
         // 1. Observer le résultat de la connexion
         authViewModel.loginResult.observe(this) { result ->

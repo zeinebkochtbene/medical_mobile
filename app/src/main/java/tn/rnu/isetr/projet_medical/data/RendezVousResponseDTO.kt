@@ -5,6 +5,7 @@ import com.google.gson.annotations.SerializedName
 data class RendezVousResponse(
     val id: Long,
     val confirme: Boolean,
+    val refuse: Boolean = false,
     val nomMedecin: String?,
     @SerializedName("specialite")
     val specialite: String?,

@@ -10,18 +10,15 @@ import android.widget.Toast
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import kotlinx.coroutines.launch
 import tn.rnu.isetr.projet_medical.MedApplication
 import tn.rnu.isetr.projet_medical.R
 import tn.rnu.isetr.projet_medical.data.ChatbotContext
 import tn.rnu.isetr.projet_medical.data.MedecinResponseDTO
 import tn.rnu.isetr.projet_medical.data.Resource
-import tn.rnu.isetr.projet_medical.data.RetrofitClient
-import tn.rnu.isetr.projet_medical.data.SessionManager
+import tn.rnu.isetr.projet_medical.data.Specialite
 import tn.rnu.isetr.projet_medical.databinding.FragmentSearchBinding
 import tn.rnu.isetr.projet_medical.ui.creneau.CreneauFragment
 import tn.rnu.isetr.projet_medical.viewmodel.AppViewModelFactory
@@ -29,11 +26,10 @@ import tn.rnu.isetr.projet_medical.viewmodel.MedecinViewModel
 
 class SearchFragment : Fragment() {
 
-    private var resumeChatbot: String? = null
-    private var specialiteRecommandee: String? = null
     private var _binding: FragmentSearchBinding? = null
     private val binding get() = _binding!!
     private lateinit var adapter: MedecinAdapter
+
     private val viewModel: MedecinViewModel by viewModels {
         AppViewModelFactory {
             MedecinViewModel(
@@ -42,8 +38,13 @@ class SearchFragment : Fragment() {
         }
     }
 
-    private var selectedSpecialiteId: Long? = null
-    private var selectedLocalisation: String? = null
+    // Les filtres choisis par l'utilisateur
+    private var specialiteId: Long? = null
+    private var localisation: String? = null
+
+    // Les listes reçues du ViewModel
+    private var specialites: List<Specialite> = emptyList()
+    private var localisations: List<String> = emptyList()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -56,130 +57,104 @@ class SearchFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        resumeChatbot = arguments?.getString("resume_chatbot")
-            ?: requireActivity().intent?.getStringExtra("resume_chatbot")
-        specialiteRecommandee = arguments?.getString("specialite_recommandee")
-            ?: requireActivity().intent?.getStringExtra("specialite_recommandee")
-
+        // La liste des médecins
         adapter = MedecinAdapter(emptyList()) { medecin -> ouvrirCreneaux(medecin) }
         binding.recyclerMedecins.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerMedecins.adapter = adapter
 
+        // 1. On observe les médecins
         viewModel.state.observe(viewLifecycleOwner) { etat ->
             when (etat) {
-                is Resource.Loading -> Unit
-                is Resource.Success -> adapter.updateData(etat.data)
+                is Resource.Success -> {
+                    adapter.updateData(etat.data)
+                    if (etat.data.isEmpty()) {
+                        Toast.makeText(
+                            requireContext(),
+                            "Aucun médecin trouvé pour ces critères.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
                 is Resource.Error -> Toast.makeText(requireContext(), etat.message, Toast.LENGTH_LONG).show()
+                is Resource.Loading -> Unit
             }
         }
 
+        // 2. On garde les spécialités et les localisations quand elles arrivent
+        viewModel.specialites.observe(viewLifecycleOwner) { etat ->
+            if (etat is Resource.Success) specialites = etat.data
+        }
+        viewModel.localisations.observe(viewLifecycleOwner) { etat ->
+            if (etat is Resource.Success) localisations = etat.data
+        }
+
+        // 3. La recherche par texte
         binding.etSearch.doOnTextChanged { texte, _, _, _ ->
             viewModel.rechercher(texte.toString())
         }
 
-        setupFilterButtons()
-    }
-
-    private fun setupFilterButtons() {
-        val rawToken = SessionManager(requireContext()).getToken()
-        val token = if (rawToken != null) "Bearer $rawToken" else null
-
-        // 1. Bouton "Toutes"
+        // 4. Les trois boutons de filtre
         binding.btnFilterToutes.setOnClickListener {
-            selectedSpecialiteId = null
-            selectedLocalisation = null
+            specialiteId = null
+            localisation = null
             binding.btnFilterSpecialite.text = "Spécialité"
             binding.btnFilterLocalisation.text = "Localisation"
             majStyleFiltres()
-            viewModel.rechercher("")
+            viewModel.charger()
         }
-
-        // 2. Bouton "Spécialité"
-        binding.btnFilterSpecialite.setOnClickListener {
-            lifecycleScope.launch {
-                try {
-                    val response = RetrofitClient.apiService.getSpecialites(token)
-                    if (response.isSuccessful && response.body() != null) {
-                        val specialites = response.body()!!
-
-                        val noms = listOf("Toutes les spécialités") + specialites.map { it.nom.toString() }
-                        val indexActuel = if (selectedSpecialiteId == null) 0
-                        else specialites.indexOfFirst { it.id == selectedSpecialiteId } + 1
-
-                        afficherChoix("Spécialité", noms, indexActuel) { index ->
-                            if (index == 0) {
-                                selectedSpecialiteId = null
-                                binding.btnFilterSpecialite.text = "Spécialité"
-                            } else {
-                                val spec = specialites[index - 1]
-                                selectedSpecialiteId = spec.id
-                                binding.btnFilterSpecialite.text = spec.nom.toString()
-                            }
-                            majStyleFiltres()
-                            effectuerFiltreAPI(token)
-                        }
-                    }
-                } catch (_: Exception) {
-                    Toast.makeText(requireContext(), "Erreur de chargement", Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-
-        // 3. Bouton "Localisation"
-        binding.btnFilterLocalisation.setOnClickListener {
-            lifecycleScope.launch {
-                try {
-                    val response = RetrofitClient.apiService.getLocalisations(token)
-                    if (response.isSuccessful && response.body() != null) {
-                        val localisations = response.body()!!
-
-                        val noms = listOf("Toutes les localisations") + localisations
-                        val indexActuel = if (selectedLocalisation == null) 0
-                        else localisations.indexOf(selectedLocalisation) + 1
-
-                        afficherChoix("Localisation", noms, indexActuel) { index ->
-                            if (index == 0) {
-                                selectedLocalisation = null
-                                binding.btnFilterLocalisation.text = "Localisation"
-                            } else {
-                                selectedLocalisation = localisations[index - 1]
-                                binding.btnFilterLocalisation.text = selectedLocalisation
-                            }
-                            majStyleFiltres()
-                            effectuerFiltreAPI(token)
-                        }
-                    }
-                } catch (_: Exception) {
-                    Toast.makeText(requireContext(), "Erreur de chargement", Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
+        binding.btnFilterSpecialite.setOnClickListener { choisirSpecialite() }
+        binding.btnFilterLocalisation.setOnClickListener { choisirLocalisation() }
 
         majStyleFiltres()
     }
 
-    // Boîte de dialogue Material : coins arrondis, titre, liste à choix unique
-    private fun afficherChoix(
-        titre: String,
-        options: List<String>,
-        indexActuel: Int,
-        onChoix: (Int) -> Unit
-    ) {
+    // Le patient choisit une spécialité dans une liste
+    private fun choisirSpecialite() {
+        if (specialites.isEmpty()) {
+            Toast.makeText(requireContext(), "Chargement des spécialités…", Toast.LENGTH_SHORT).show()
+            viewModel.chargerSpecialites()
+            return
+        }
+        val noms = specialites.map { it.nom.toString() }.toTypedArray()
+
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle(titre)
-            .setSingleChoiceItems(options.toTypedArray(), indexActuel) { dialog, index ->
-                onChoix(index)
-                dialog.dismiss()
+            .setTitle("Spécialité")
+            .setItems(noms) { _, index ->
+                val choix = specialites[index]
+                specialiteId = choix.id
+                binding.btnFilterSpecialite.text = choix.nom.toString()
+                majStyleFiltres()
+                viewModel.filtrerParCriteres(specialiteId, localisation)
             }
             .setNegativeButton("Annuler", null)
             .show()
     }
 
-    // Un filtre actif devient teal plein, un filtre inactif devient blanc avec contour
+    // Le patient choisit une localisation dans une liste
+    private fun choisirLocalisation() {
+        if (localisations.isEmpty()) {
+            Toast.makeText(requireContext(), "Chargement des localisations…", Toast.LENGTH_SHORT).show()
+            viewModel.chargerLocalisations()
+            return
+        }
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Localisation")
+            .setItems(localisations.toTypedArray()) { _, index ->
+                localisation = localisations[index]
+                binding.btnFilterLocalisation.text = localisation
+                majStyleFiltres()
+                viewModel.filtrerParCriteres(specialiteId, localisation)
+            }
+            .setNegativeButton("Annuler", null)
+            .show()
+    }
+
+    // Un filtre actif devient vert plein, un filtre inactif devient blanc
     private fun majStyleFiltres() {
-        styler(binding.btnFilterToutes, selectedSpecialiteId == null && selectedLocalisation == null)
-        styler(binding.btnFilterSpecialite, selectedSpecialiteId != null)
-        styler(binding.btnFilterLocalisation, selectedLocalisation != null)
+        styler(binding.btnFilterToutes, specialiteId == null && localisation == null)
+        styler(binding.btnFilterSpecialite, specialiteId != null)
+        styler(binding.btnFilterLocalisation, localisation != null)
     }
 
     private fun styler(bouton: MaterialButton, actif: Boolean) {
@@ -195,40 +170,6 @@ class SearchFragment : Fragment() {
             bouton.iconTint = ColorStateList.valueOf(teal)
             bouton.strokeColor = ColorStateList.valueOf(Color.parseColor("#D5E0DD"))
             bouton.strokeWidth = (1 * resources.displayMetrics.density).toInt()
-        }
-    }
-
-    private fun effectuerFiltreAPI(token: String?) {
-        lifecycleScope.launch {
-            try {
-                android.util.Log.d("FILTRE_DEBUG", "Envoi filtre -> specialiteId: $selectedSpecialiteId, localisation: $selectedLocalisation")
-
-                val response = RetrofitClient.apiService.filtrerMedecins(
-                    specialiteId = selectedSpecialiteId,
-                    localisation = selectedLocalisation,
-                    token = token
-                )
-
-                if (response.isSuccessful && response.body() != null) {
-                    val medecinsFiltres = response.body()!!
-                    adapter.updateData(medecinsFiltres)
-
-                    if (medecinsFiltres.isEmpty()) {
-                        Toast.makeText(
-                            requireContext(),
-                            "Il n'y a pas de médecins pour cette sélection",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                } else {
-                    android.util.Log.e("FILTRE_DEBUG", "Erreur serveur code: ${response.code()} - ${response.errorBody()?.string()}")
-                    Toast.makeText(requireContext(), "Erreur serveur (${response.code()})", Toast.LENGTH_SHORT).show()
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-                android.util.Log.e("FILTRE_DEBUG", "Exception: ${e.message}")
-                Toast.makeText(requireContext(), "Erreur de connexion", Toast.LENGTH_SHORT).show()
-            }
         }
     }
 

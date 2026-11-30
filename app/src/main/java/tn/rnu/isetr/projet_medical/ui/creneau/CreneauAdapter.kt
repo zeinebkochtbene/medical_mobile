@@ -14,6 +14,7 @@ class CreneauAdapter(
 
     private var selectedId: Long? = null
 
+
     class CreneauViewHolder(val binding: ItemCreneauBinding) :
         RecyclerView.ViewHolder(binding.root)
 

@@ -59,7 +59,11 @@ class MesRendezVousFragment : Fragment() {
         adapter = MesRendezVousAdapter(
             liste = emptyList(),
             onDetailsClick = { rdv ->
-                val statutText = if (rdv.confirme) "Confirmé" else "En attente"
+                val statutText = when {
+                    rdv.refuse -> "Refusé"
+                    rdv.confirme -> "Confirmé"
+                    else -> "En attente"
+                }
                 AlertDialog.Builder(requireContext())
                     .setTitle("Détails du rendez-vous")
                     .setMessage(
@@ -145,10 +149,10 @@ class MesRendezVousFragment : Fragment() {
 
         val listeFiltree = when (position) {
             0 -> {
-                // À venir : date >= aujourd'hui
+                // À venir : non refusé et date >= aujourd'hui
                 allRendezVous.filter { rdv ->
                     val dateRdv = rdv.dateCreneau ?: ""
-                    dateRdv.isEmpty() || dateRdv >= currentDateStr
+                    !rdv.refuse && (dateRdv.isEmpty() || dateRdv >= currentDateStr)
                 }
             }
             1 -> {
@@ -159,8 +163,8 @@ class MesRendezVousFragment : Fragment() {
                 }
             }
             2 -> {
-                // Annulés
-                emptyList()
+                // Annulés / Refusés
+                allRendezVous.filter { it.refuse }
             }
             else -> allRendezVous
         }
