@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/action_notifications"
-        android:icon="@drawable/ic_calendar"
         android:title="Notifications"
+        app:actionLayout="@layout/action_notification_bell"
         app:showAsAction="always" />
 </menu>

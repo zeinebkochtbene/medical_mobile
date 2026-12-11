@@ -18,7 +18,6 @@
             android:layout_height="?attr/actionBarSize"
             android:background="@color/teal_primary"
             android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-            app:menu="@menu/menu_top_bar"
             app:title="">
 
             <TextView
@@ -31,6 +30,7 @@
                 android:textStyle="bold" />
 
         </androidx.appcompat.widget.Toolbar>
+
         <!-- C'est ici que tu afficheras tes Fragments (Recherche, RDV, etc.) -->
         <FrameLayout
             android:id="@+id/fragmentContainer"
