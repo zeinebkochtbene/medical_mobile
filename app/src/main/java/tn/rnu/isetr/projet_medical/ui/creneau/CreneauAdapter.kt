@@ -25,7 +25,6 @@ class CreneauAdapter(
 
     override fun onBindViewHolder(holder: CreneauViewHolder, position: Int) {
         val c = creneaux[position]
-        // le serveur renvoie "08:00:00" : on garde "08:00"
         holder.binding.tvHeure.text = "${c.heureDebut.take(5)} - ${c.heureFin.take(5)}"
         holder.binding.tvType.text = c.typeSoin ?: "Consultation"
 

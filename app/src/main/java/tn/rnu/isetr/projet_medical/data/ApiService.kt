@@ -75,5 +75,25 @@ interface ApiService {
         @Header("Authorization") token: String? = null
     ): Response<List<MedecinResponseDTO>>
 
+    @GET("api/notifications")
+    suspend fun getNotifications(
+        @Header("Authorization") token: String?
+    ): Response<List<NotificationDto>>
+
+    @GET("api/notifications/non-lues")
+    suspend fun getNonLues(
+        @Header("Authorization") token: String?
+    ): Response<NonLuesResponse>
+
+    @PATCH("api/notifications/{id}/lue")
+    suspend fun marquerNotificationLue(
+        @Path("id") id: Long,
+        @Header("Authorization") token: String?
+    ): Response<Void>
+
+    @PATCH("api/notifications/lues")
+    suspend fun marquerToutesLues(
+        @Header("Authorization") token: String?
+    ): Response<Void>
 
 }

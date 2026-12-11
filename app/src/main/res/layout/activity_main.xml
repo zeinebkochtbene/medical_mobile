@@ -18,13 +18,14 @@
             android:layout_height="?attr/actionBarSize"
             android:background="@color/teal_primary"
             android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
+            app:menu="@menu/menu_top_bar"
             app:title="">
 
             <TextView
+                android:id="@+id/tvToolbarTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-
                 android:textColor="@android:color/white"
                 android:textSize="20sp"
                 android:textStyle="bold" />

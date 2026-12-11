@@ -14,6 +14,7 @@ import tn.rnu.isetr.projet_medical.databinding.NavHeaderBinding
 import tn.rnu.isetr.projet_medical.ui.auth.LoginActivity
 import tn.rnu.isetr.projet_medical.ui.home.HomeFragment
 import tn.rnu.isetr.projet_medical.ui.mesrdv.MesRendezVousFragment
+import tn.rnu.isetr.projet_medical.ui.notifications.NotificationsFragment
 import tn.rnu.isetr.projet_medical.ui.search.SearchFragment
 import tn.rnu.isetr.projet_medical.viewmodel.AppViewModelFactory
 import tn.rnu.isetr.projet_medical.viewmodel.AuthViewModel
@@ -26,6 +27,9 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         AppViewModelFactory {
             AuthViewModel((application as MedApplication).authRepository)
         }
+    }
+    private val notifMenuItem by lazy {
+        binding.toolbar.menu.findItem(R.id.action_notifications)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -128,6 +132,14 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                     .replace(R.id.fragmentContainer, MesRendezVousFragment())
                     .commit()
             }
+
+            R.id.nav_notifications -> {
+                supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+                supportFragmentManager.beginTransaction()
+                    .replace(R.id.fragmentContainer, NotificationsFragment())
+                    .commit()
+            }
+
             R.id.nav_logout -> {
                 authViewModel.logout()
                 val intent = Intent(this, LoginActivity::class.java)

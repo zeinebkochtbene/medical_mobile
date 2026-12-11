@@ -57,7 +57,6 @@ class SearchFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // La liste des médecins
         adapter = MedecinAdapter(emptyList()) { medecin -> ouvrirCreneaux(medecin) }
         binding.recyclerMedecins.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerMedecins.adapter = adapter

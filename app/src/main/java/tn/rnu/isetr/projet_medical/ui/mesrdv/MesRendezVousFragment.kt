@@ -115,6 +115,7 @@ class MesRendezVousFragment : Fragment() {
         binding.btnPrendreRdv.setOnClickListener { binding.fabNouveauRdv.performClick() }
     }
 
+    //chargement de la liste
     private fun observeViewModel() {
         viewModel.state.observe(viewLifecycleOwner) { resource ->
             when (resource) {

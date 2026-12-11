@@ -5,7 +5,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
+
+import tn.rnu.isetr.projet_medical.ui.mesrdv.MesRendezVousFragment
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -55,8 +56,9 @@ class HomeFragment : Fragment() {
         binding.btnNouveau.setOnClickListener { ouvrirRecherche() }
         binding.btnDetails.setOnClickListener { afficherDetails() }
         binding.cardMesRdv.setOnClickListener {
-            Toast.makeText(requireContext(), "Écran « Mes rendez-vous » : bientôt disponible", Toast.LENGTH_SHORT).show()
+            ouvrirMesRendezVous()
         }
+
         binding.btnOpenChatbot.setOnClickListener {
             val intent = Intent(requireContext(), ChatbotActivity::class.java)
             startActivity(intent)
@@ -130,6 +132,12 @@ class HomeFragment : Fragment() {
     private fun ouvrirRecherche() {
         parentFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainer, SearchFragment())
+            .addToBackStack(null)
+            .commit()
+    }
+    private fun ouvrirMesRendezVous() {
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, MesRendezVousFragment())
             .addToBackStack(null)
             .commit()
     }

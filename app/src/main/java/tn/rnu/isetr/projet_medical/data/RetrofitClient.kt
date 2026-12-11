@@ -23,7 +23,7 @@ object RetrofitClient {
             .baseUrl(BASE_URL)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-            //genere ApiService
+
             .create(ApiService::class.java)
     }
     fun getChatbotApi(context: Context): ChatbotApi {

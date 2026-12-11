@@ -19,5 +19,9 @@
             android:id="@+id/nav_logout"
             android:icon="@drawable/ic_logout"
             android:title="Se déconnecter" />
+        <item
+            android:id="@+id/nav_notifications"
+            android:icon="@drawable/ic_calendar"
+            android:title="Notifications" />
     </group>
 </menu>
