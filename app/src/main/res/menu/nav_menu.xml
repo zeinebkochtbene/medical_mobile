@@ -14,14 +14,18 @@
             android:id="@+id/nav_rdv"
             android:icon="@drawable/ic_calendar"
             android:title="Mes RDV" />
-
         <item
-            android:id="@+id/nav_logout"
-            android:icon="@drawable/ic_logout"
-            android:title="Se déconnecter" />
+            android:id="@+id/profilFragment"
+            android:icon="@drawable/ic_profil_person"
+            android:title="Profil" />
+
         <item
             android:id="@+id/nav_notifications"
             android:icon="@drawable/ic_calendar"
             android:title="Notifications" />
+        <item
+            android:id="@+id/nav_logout"
+            android:icon="@drawable/ic_logout"
+            android:title="Se déconnecter" />
     </group>
 </menu>

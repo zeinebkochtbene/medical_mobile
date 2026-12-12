@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="notif_primary">#0E7C6B</color>
+    <color name="notif_ok">#1E9E55</color>
+    <color name="notif_cancel">#E53935</color>
+    <color name="notif_unread_bg">#F0F9F7</color>
+    <color name="profil_bg">#F4F6F5</color>
+    <color name="profil_icon_bg">#E6F4F1</color>
+    <color name="profil_avatar_bg">#DCEFEA</color>
+    <color name="profil_avatar_border">#BFE0D8</color>
+    <color name="profil_danger">#C62828</color>
+</resources>

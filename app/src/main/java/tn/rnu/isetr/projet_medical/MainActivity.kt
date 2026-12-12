@@ -30,6 +30,7 @@ import tn.rnu.isetr.projet_medical.ui.home.HomeFragment
 import tn.rnu.isetr.projet_medical.ui.mesrdv.MesRendezVousFragment
 import tn.rnu.isetr.projet_medical.ui.notifications.NotificationAdapter
 import tn.rnu.isetr.projet_medical.ui.notifications.NotificationsFragment
+import tn.rnu.isetr.projet_medical.ui.profil.ProfilFragment
 import tn.rnu.isetr.projet_medical.ui.search.SearchFragment
 import tn.rnu.isetr.projet_medical.viewmodel.AppViewModelFactory
 import tn.rnu.isetr.projet_medical.viewmodel.AuthViewModel
@@ -247,6 +248,12 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                 supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
                 supportFragmentManager.beginTransaction()
                     .replace(R.id.fragmentContainer, NotificationsFragment())
+                    .commit()
+            }
+            R.id.profilFragment -> {
+                supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+                supportFragmentManager.beginTransaction()
+                    .replace(R.id.fragmentContainer, ProfilFragment())
                     .commit()
             }
             R.id.nav_logout -> {

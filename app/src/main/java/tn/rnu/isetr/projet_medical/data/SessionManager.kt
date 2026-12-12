@@ -12,6 +12,10 @@ class SessionManager(private val context: Context) {
         private const val USER_NAME = "user_name"
         private const val USER_EMAIL = "user_email"
 
+        private const val USER_ID = "user_id"
+
+        private const val USER_PHONE = "user_phone"
+
     }
 
     fun saveToken(token: String) {
@@ -33,6 +37,19 @@ class SessionManager(private val context: Context) {
     }
 
     fun getUserEmail(): String? = prefs.getString(USER_EMAIL, null)
+
+
+    fun saveUserId(id: Long) {
+        prefs.edit().putLong(USER_ID, id).apply()
+    }
+
+    fun getUserId(): Long = prefs.getLong(USER_ID, -1L)
+
+    fun saveUserPhone(phone: String?) {
+        prefs.edit().putString(USER_PHONE, phone).apply()
+    }
+
+    fun getUserPhone(): String? = prefs.getString(USER_PHONE, null)
 
     fun clear() {
         prefs.edit().clear().apply()

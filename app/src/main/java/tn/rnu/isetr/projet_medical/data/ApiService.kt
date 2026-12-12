@@ -7,6 +7,7 @@ import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -95,5 +96,24 @@ interface ApiService {
     suspend fun marquerToutesLues(
         @Header("Authorization") token: String?
     ): Response<Void>
+
+    @GET("users")
+    suspend fun getAllUsers(
+        @Header("Authorization") token: String? = null
+    ): Response<List<UserResponseDTO>>
+
+    @PUT("api/patient/{id}")
+    suspend fun updatePatient(
+        @Path("id") id: Long,
+        @Body request: UpdateProfileRequest,
+        @Header("Authorization") token: String? = null
+    ): Response<UserResponseDTO>
+
+    @PUT("auth/change-password")
+    suspend fun changePassword(
+        @Body request: ChangePasswordRequest,
+        @Header("Authorization") token: String? = null
+    ): Response<MessageResponse>
+
 
 }

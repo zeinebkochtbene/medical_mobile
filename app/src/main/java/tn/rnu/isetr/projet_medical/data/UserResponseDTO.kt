@@ -5,4 +5,6 @@ data class UserResponseDTO (
     val prenom: String,
     val email: String,
     val token: String?,
+    val id: Long? = null,
+    val telephone: String? = null
 )
