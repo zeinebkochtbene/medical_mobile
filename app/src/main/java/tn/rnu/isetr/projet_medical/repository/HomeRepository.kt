@@ -1,4 +1,5 @@
 package tn.rnu.isetr.projet_medical.repository
+
 import kotlinx.coroutines.CancellationException
 import tn.rnu.isetr.projet_medical.data.Resource
 import tn.rnu.isetr.projet_medical.data.RetrofitClient
@@ -8,7 +9,6 @@ import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
 
 class HomeRepository(private val session: SessionManager) {
     private val api = RetrofitClient.apiService
@@ -33,13 +33,12 @@ class HomeRepository(private val session: SessionManager) {
         }
     }
 
-    // Garde les rendez-vous à venir, puis prend le plus proche
+    // Garde les rendez-vous actifs à venir (non refusés), puis prend le plus proche
     private fun choisirProchain(liste: List<RendezVousResponse>): RendezVousResponse? {
-        // "2026-11-26 14:30" : ce format se compare correctement comme du texte
         val maintenant = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date())
 
         return liste
-            .filter { !it.dateCreneau.isNullOrBlank() }
+            .filter { !it.dateCreneau.isNullOrBlank() && !it.refuse }
             .map { rdv -> rdv to "${rdv.dateCreneau} ${rdv.heureCreneau?.take(5) ?: "00:00"}" }
             .filter { (_, debut) -> debut >= maintenant }
             .minByOrNull { (_, debut) -> debut }

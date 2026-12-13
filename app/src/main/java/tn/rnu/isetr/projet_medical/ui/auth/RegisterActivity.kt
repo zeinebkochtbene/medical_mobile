@@ -13,6 +13,9 @@ import tn.rnu.isetr.projet_medical.data.UserRequestDTO
 import tn.rnu.isetr.projet_medical.databinding.ActivityRegisterBinding
 import tn.rnu.isetr.projet_medical.viewmodel.AppViewModelFactory
 import tn.rnu.isetr.projet_medical.viewmodel.AuthViewModel
+import java.time.LocalDate
+import java.time.Period
+import java.time.format.DateTimeParseException
 import java.util.Calendar
 
 class RegisterActivity : AppCompatActivity() {
@@ -89,6 +92,26 @@ class RegisterActivity : AppCompatActivity() {
             if (dateNaissance.isEmpty()) {
                 binding.tilDateNaissance.error = "Ce champ est obligatoire"
                 hasError = true
+            } else {
+                val parsedDate = try {
+                    LocalDate.parse(dateNaissance)
+                } catch (_: DateTimeParseException) {
+                    null
+                }
+
+                val today = LocalDate.now()
+                if (parsedDate == null || parsedDate.isAfter(today)) {
+                    binding.tilDateNaissance.error = "Date de naissance invalide"
+                    if (!hasError) binding.etDateNaissance.requestFocus()
+                    hasError = true
+                } else {
+                    val age = Period.between(parsedDate, today).years
+                    if (age < 18 || age > 70) {
+                        binding.tilDateNaissance.error = "L'âge doit être compris entre 18 et 70 ans"
+                        if (!hasError) binding.etDateNaissance.requestFocus()
+                        hasError = true
+                    }
+                }
             }
 
             if (sexe == null) {
@@ -194,8 +217,14 @@ class RegisterActivity : AppCompatActivity() {
     }
 
     private fun pickDate() {
-        val cal = Calendar.getInstance()
-        cal.add(Calendar.YEAR, -20)
+        val maxCal = Calendar.getInstance().apply {
+            add(Calendar.YEAR, -18)
+            set(Calendar.DAY_OF_MONTH, getActualMaximum(Calendar.DAY_OF_MONTH))
+        }
+
+        val minCal = Calendar.getInstance().apply {
+            add(Calendar.YEAR, -70)
+        }
 
         val dialog = DatePickerDialog(
             this,
@@ -203,9 +232,12 @@ class RegisterActivity : AppCompatActivity() {
                 binding.etDateNaissance.setText(String.format("%04d-%02d-%02d", y, m + 1, d))
                 binding.tilDateNaissance.error = null
             },
-            cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)
+            maxCal.get(Calendar.YEAR),
+            maxCal.get(Calendar.MONTH),
+            maxCal.get(Calendar.DAY_OF_MONTH)
         )
-        dialog.datePicker.maxDate = System.currentTimeMillis()
+        dialog.datePicker.maxDate = maxCal.timeInMillis
+        dialog.datePicker.minDate = minCal.timeInMillis
         dialog.show()
     }
 }

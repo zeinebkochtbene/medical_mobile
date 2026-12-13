@@ -1,28 +1,27 @@
 package tn.rnu.isetr.projet_medical.ui.home
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-
-import tn.rnu.isetr.projet_medical.ui.mesrdv.MesRendezVousFragment
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import tn.rnu.isetr.projet_medical.MedApplication
 import tn.rnu.isetr.projet_medical.R
 import tn.rnu.isetr.projet_medical.data.Resource
 import tn.rnu.isetr.projet_medical.data.SessionManager
 import tn.rnu.isetr.projet_medical.data.model.RendezVousResponse
 import tn.rnu.isetr.projet_medical.databinding.FragmentHomeBinding
+import tn.rnu.isetr.projet_medical.ui.chatbot.ChatbotActivity
+import tn.rnu.isetr.projet_medical.ui.mesrdv.MesRendezVousFragment
 import tn.rnu.isetr.projet_medical.ui.search.SearchFragment
+import tn.rnu.isetr.projet_medical.viewmodel.AppViewModelFactory
 import tn.rnu.isetr.projet_medical.viewmodel.HomeViewModel
 import java.text.SimpleDateFormat
 import java.util.Locale
-import android.content.Intent
-import tn.rnu.isetr.projet_medical.MedApplication
-import tn.rnu.isetr.projet_medical.ui.chatbot.ChatbotActivity
-import tn.rnu.isetr.projet_medical.viewmodel.AppViewModelFactory
 
 class HomeFragment : Fragment() {
 
@@ -70,7 +69,7 @@ class HomeFragment : Fragment() {
                 is Resource.Error -> montrerMessage(etat.message)
                 is Resource.Success -> {
                     val rdv = etat.data
-                    if (rdv == null) {
+                    if (rdv == null || rdv.refuse) {
                         montrerMessage("Aucun rendez-vous à venir.\nPrenez rendez-vous avec un médecin.")
                     } else {
                         afficherRdv(rdv)
@@ -82,7 +81,7 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.charger()   // recharge à chaque retour sur l'accueil
+        viewModel.charger()
     }
 
     private fun montrerMessage(texte: String) {
@@ -102,24 +101,36 @@ class HomeFragment : Fragment() {
         binding.tvRdvDate.text = "${formatDate(rdv.dateCreneau)} à ${rdv.heureCreneau?.take(5) ?: "--"}"
         binding.tvRdvLocation.text = rdv.cabinet ?: "Cabinet médical"
 
-        if (rdv.confirme) {
-            binding.tvStatut.text = "✔ Confirmé"
-            binding.tvStatut.setTextColor(Color.parseColor("#00796B"))
-        } else {
-            binding.tvStatut.text = "⏳ En attente de confirmation"
-            binding.tvStatut.setTextColor(Color.parseColor("#E65100"))
+        when {
+            rdv.refuse -> {
+                binding.tvStatut.text = "❌ Refusé"
+                binding.tvStatut.setTextColor(Color.parseColor("#C62828"))
+            }
+            rdv.confirme -> {
+                binding.tvStatut.text = "✔ Confirmé"
+                binding.tvStatut.setTextColor(Color.parseColor("#00796B"))
+            }
+            else -> {
+                binding.tvStatut.text = "⏳ En attente de confirmation"
+                binding.tvStatut.setTextColor(Color.parseColor("#E65100"))
+            }
         }
     }
 
     private fun afficherDetails() {
         val rdv = rdvAffiche ?: return
+        val statutTexte = when {
+            rdv.refuse -> "Refusé"
+            rdv.confirme -> "Confirmé"
+            else -> "En attente de confirmation"
+        }
         val message = """
             Médecin : Dr. ${rdv.nomMedecin ?: "-"}
             Spécialité : ${rdv.specialite ?: "-"}
             Date : ${formatDate(rdv.dateCreneau)}
             Heure : ${rdv.heureCreneau?.take(5) ?: "-"}
             Lieu : ${rdv.cabinet ?: "-"}
-            Statut : ${if (rdv.confirme) "Confirmé" else "En attente de confirmation"}
+            Statut : $statutTexte
         """.trimIndent()
 
         AlertDialog.Builder(requireContext())
@@ -135,6 +146,7 @@ class HomeFragment : Fragment() {
             .addToBackStack(null)
             .commit()
     }
+
     private fun ouvrirMesRendezVous() {
         parentFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainer, MesRendezVousFragment())
@@ -142,7 +154,6 @@ class HomeFragment : Fragment() {
             .commit()
     }
 
-    // "2026-11-12" -> "Jeudi 12 novembre 2026"
     private fun formatDate(iso: String?): String {
         if (iso.isNullOrBlank()) return "--"
         return try {
